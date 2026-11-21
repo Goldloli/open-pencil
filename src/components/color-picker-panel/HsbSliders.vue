@@ -6,7 +6,7 @@ import { useColorPickerPanelContext } from '@/components/color-picker-panel/cont
 import StandardColorSlider from '@/components/color-picker-panel/StandardColorSlider.vue'
 
 const ctx = useColorPickerPanelContext()
-const colorToCSS = useColorCSS()
+const colorCSS = useColorCSS()
 const { panels } = useI18n()
 </script>
 
@@ -17,7 +17,7 @@ const { panels } = useI18n()
     channel="saturation"
     color-space="hsb"
     :step="0.1"
-    :thumb-fill="colorToCSS(ctx.sliderPreview.hsbSaturation)"
+    :thumb-fill="colorCSS(ctx.sliderPreview.hsbSaturation)"
     data-test-id="color-slider-hsb-s"
     @update="ctx.onRekaColorUpdate"
   />
@@ -28,7 +28,7 @@ const { panels } = useI18n()
     channel="brightness"
     color-space="hsb"
     :step="0.1"
-    :thumb-fill="colorToCSS(ctx.sliderPreview.hsbBrightness)"
+    :thumb-fill="colorCSS(ctx.sliderPreview.hsbBrightness)"
     data-test-id="color-slider-hsb-b"
     @update="ctx.onRekaColorUpdate"
   />
