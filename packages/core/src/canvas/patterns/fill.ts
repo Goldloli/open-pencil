@@ -121,7 +121,7 @@ export function applyPatternFill(
     return false
   }
   const tiles = patternTilesOf(r)
-  tiles.prepare(graph, r.fontGeneration)
+  tiles.prepare(graph, r.fontGeneration, r.showGuides)
   if (tiles.unresolvedSources.has(sourceId)) {
     tiles.addTarget(sourceId, node.id)
     return false

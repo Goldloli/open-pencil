@@ -81,16 +81,25 @@ export class PatternTiles {
   constructor(
     private graph: SceneGraph | null = null,
     private fontGeneration = -1,
+    private showGuides = true,
     readonly targets = new PatternTargets()
   ) {}
 
-  prepare(graph: SceneGraph, fontGeneration: number): void {
-    if (graph === this.graph && fontGeneration === this.fontGeneration) {
+  prepare(graph: SceneGraph, fontGeneration: number, showGuides: boolean): void {
+    if (
+      graph === this.graph &&
+      fontGeneration === this.fontGeneration &&
+      showGuides === this.showGuides
+    ) {
       return
     }
-    this.clear()
+    // A graph change ends the old document's sources and targets; a guides change only redraws
+    // the tiles' content, since the source layers a target patterns from stay the same.
+    if (graph !== this.graph) this.targets.clear()
+    this.dropTiles()
     this.graph = graph
     this.fontGeneration = fontGeneration
+    this.showGuides = showGuides
   }
 
   clear(): void {
@@ -103,8 +112,12 @@ export class PatternTiles {
     this.forgetSourceLookups()
   }
 
-  forGraphSharingTargets(graph: SceneGraph, fontGeneration: number): PatternTiles {
-    return new PatternTiles(graph, fontGeneration, this.targets)
+  forGraphSharingTargets(
+    graph: SceneGraph,
+    fontGeneration: number,
+    showGuides: boolean
+  ): PatternTiles {
+    return new PatternTiles(graph, fontGeneration, showGuides, this.targets)
   }
 
   resolveSource(graph: SceneGraph, sourceId: string): SceneNode | null {
@@ -181,7 +194,7 @@ export function clearPatternTiles(r: SkiaRenderer): void {
 
 export function withExportPatternTiles<T>(r: SkiaRenderer, graph: SceneGraph, draw: () => T): T {
   const canvasTiles = patternTilesOf(r)
-  const exportTiles = canvasTiles.forGraphSharingTargets(graph, r.fontGeneration)
+  const exportTiles = canvasTiles.forGraphSharingTargets(graph, r.fontGeneration, r.showGuides)
   tilesByRenderer.set(r, exportTiles)
   try {
     return draw()

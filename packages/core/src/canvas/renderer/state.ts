@@ -32,6 +32,8 @@ export function createFeedbackMarks(): FeedbackMarks {
 export interface NodePictureEntry extends SampledPicture {
   picture: SkPicture
   fontGeneration: number
+  /** The guides setting the picture was recorded with, so a toggle does not replay a stale grid. */
+  showGuides: boolean
 }
 
 export interface ScenePicture extends SampledPicture {

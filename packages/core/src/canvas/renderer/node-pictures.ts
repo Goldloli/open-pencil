@@ -63,7 +63,7 @@ export function drawShapeThroughNodePicture(
   }
   const slots = r.nodePictures.get(node.id)
   const cached = slots?.at(r.images.detailScale)
-  if (cached && cached.fontGeneration === r.fontGeneration) {
+  if (cached && cached.fontGeneration === r.fontGeneration && cached.showGuides === r.showGuides) {
     noteSamplingDetail(r, cached.samplingDetail)
     canvas.drawPicture(cached.picture)
     return
@@ -84,6 +84,7 @@ export function drawShapeThroughNodePicture(
   samplingSlotsFor(r.nodePictures, node.id).put({
     picture,
     fontGeneration: r.fontGeneration,
+    showGuides: r.showGuides,
     samplingDetail: detail
   })
   canvas.drawPicture(picture)

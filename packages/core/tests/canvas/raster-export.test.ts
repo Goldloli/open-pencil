@@ -362,17 +362,34 @@ describe('editor overlays in exports', () => {
     return { canvas, rects: () => rects }
   }
 
+  /** A renderer over a fresh surface that the test destroys with its surface afterwards. */
+  function withRenderer(
+    width: number,
+    height: number,
+    draw: (renderer: SkiaRenderer, canvas: Canvas) => void
+  ): void {
+    const surface = expectDefined(ck.MakeSurface(width, height), 'surface')
+    const renderer = new SkiaRenderer(ck, surface)
+    try {
+      draw(renderer, surface.getCanvas())
+    } finally {
+      renderer.destroy()
+    }
+  }
+
   test('an exported frame draws no layout grid, since the grid is an editor overlay', () => {
     const graph = new SceneGraph()
     const page = graph.getPages()[0]
     frameWithLayoutGrid(graph, page.id)
 
-    const surface = expectDefined(ck.MakeSurface(200, 100), 'surface')
-    const renderer = new SkiaRenderer(ck, surface)
-    const counted = countingCanvas(surface.getCanvas())
-    renderSceneToCanvas(renderer, counted.canvas, graph, page.id)
+    let rects = -1
+    withRenderer(200, 100, (renderer, canvas) => {
+      const counted = countingCanvas(canvas)
+      renderSceneToCanvas(renderer, counted.canvas, graph, page.id)
+      rects = counted.rects()
+    })
 
-    expect(counted.rects()).toBe(0)
+    expect(rects).toBe(0)
   })
 
   test('the canvas still draws the layout grid of the frame being designed', () => {
@@ -380,12 +397,14 @@ describe('editor overlays in exports', () => {
     const page = graph.getPages()[0]
     const frame = frameWithLayoutGrid(graph, page.id)
 
-    const surface = expectDefined(ck.MakeSurface(200, 100), 'surface')
-    const renderer = new SkiaRenderer(ck, surface)
-    const counted = countingCanvas(surface.getCanvas())
-    renderer.renderNode(counted.canvas, graph, frame.id, {})
+    let rects = -1
+    withRenderer(200, 100, (renderer, canvas) => {
+      const counted = countingCanvas(canvas)
+      renderer.renderNode(counted.canvas, graph, frame.id, {})
+      rects = counted.rects()
+    })
 
-    expect(counted.rects()).toBe(3)
+    expect(rects).toBe(3)
   })
 
   test('an export that asks for no guides draws none of the canvas guides either', () => {
@@ -393,12 +412,14 @@ describe('editor overlays in exports', () => {
     const page = graph.getPages()[0]
     graph.createNode('FRAME', page.id, { width: 100, height: 100, fills: [] })
 
-    const surface = expectDefined(ck.MakeSurface(100, 100), 'surface')
-    const renderer = new SkiaRenderer(ck, surface)
-    const counted = countingCanvas(surface.getCanvas())
-    renderSceneToCanvas(renderer, counted.canvas, graph, page.id)
+    let rects = -1
+    withRenderer(100, 100, (renderer, canvas) => {
+      const counted = countingCanvas(canvas)
+      renderSceneToCanvas(renderer, counted.canvas, graph, page.id)
+      rects = counted.rects()
+    })
 
-    expect(counted.rects()).toBe(0)
+    expect(rects).toBe(0)
   })
 
   test('an export restores the renderer’s guides setting for the canvas afterwards', () => {
@@ -406,12 +427,14 @@ describe('editor overlays in exports', () => {
     const page = graph.getPages()[0]
     graph.createNode('FRAME', page.id, { width: 100, height: 100, fills: [] })
 
-    const surface = expectDefined(ck.MakeSurface(100, 100), 'surface')
-    const renderer = new SkiaRenderer(ck, surface)
-    renderer.showGuides = true
-    renderSceneToCanvas(renderer, surface.getCanvas(), graph, page.id)
+    let restored: boolean | undefined
+    withRenderer(100, 100, (renderer, canvas) => {
+      renderer.showGuides = true
+      renderSceneToCanvas(renderer, canvas, graph, page.id)
+      restored = renderer.showGuides
+    })
 
-    expect(renderer.showGuides).toBe(true)
+    expect(restored).toBe(true)
   })
 
   test('a recorded scene chunk draws no layout grid once guides are off on the renderer', () => {
@@ -419,13 +442,15 @@ describe('editor overlays in exports', () => {
     const page = graph.getPages()[0]
     const frame = frameWithLayoutGrid(graph, page.id)
 
-    const surface = expectDefined(ck.MakeSurface(200, 100), 'surface')
-    const renderer = new SkiaRenderer(ck, surface)
-    // Recorded chunks render with no overlays, so the renderer field carries the setting.
-    renderer.showGuides = false
-    const counted = countingCanvas(surface.getCanvas())
-    renderer.renderNodeSelf(counted.canvas, graph, frame.id)
+    let rects = -1
+    withRenderer(200, 100, (renderer, canvas) => {
+      // Recorded chunks render with no overlays, so the renderer field carries the setting.
+      renderer.showGuides = false
+      const counted = countingCanvas(canvas)
+      renderer.renderNodeSelf(counted.canvas, graph, frame.id)
+      rects = counted.rects()
+    })
 
-    expect(counted.rects()).toBe(0)
+    expect(rects).toBe(0)
   })
 })
