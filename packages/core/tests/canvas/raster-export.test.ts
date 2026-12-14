@@ -53,6 +53,7 @@ describe('raster export', () => {
       },
       editingTextId: null,
       invalidateNodePicture: mock(() => undefined),
+      showGuides: true,
       viewportImageRendering: true,
       worldViewport: viewport,
       nodePaths: new NodePathCaches(),
@@ -83,6 +84,7 @@ describe('raster export', () => {
       invalidateNodePicture: mock((id: string) => {
         invalidated.push(id)
       }),
+      showGuides: true,
       viewportImageRendering: false,
       worldViewport: { x: 0, y: 0, w: 1, h: 1 },
       nodePaths: new NodePathCaches(),
